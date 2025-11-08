@@ -1,0 +1,42 @@
+-- // Push Button Script //
+local button = script.Parent
+local player = game.Players.LocalPlayer
+local pushEnabled = true  -- inicia activo
+
+-- estilo inicial
+button.Text = "Push ON"
+button.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+
+button.MouseButton1Click:Connect(function()
+	pushEnabled = not pushEnabled
+	
+	if pushEnabled then
+		button.Text = "Push ON"
+		button.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+	else
+		button.Text = "Push OFF"
+		button.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+	end
+end)
+
+-- fuerza del empuje (ajustable)
+local normalForce = 100
+local strongForce = 400
+
+-- detecta cuando empujas a otro jugador
+game:GetService("RunService").Heartbeat:Connect(function()
+	if not pushEnabled then return end
+
+	local character = player.Character
+	if character and character:FindFirstChild("HumanoidRootPart") then
+		for _, otherPlayer in pairs(game.Players:GetPlayers()) do
+			if otherPlayer ~= player and otherPlayer.Character and otherPlayer.Character:FindFirstChild("HumanoidRootPart") then
+				local dist = (character.HumanoidRootPart.Position - otherPlayer.Character.HumanoidRootPart.Position).Magnitude
+				if dist < 6 then
+					local dir = (otherPlayer.Character.HumanoidRootPart.Position - character.HumanoidRootPart.Position).Unit
+					otherPlayer.Character.HumanoidRootPart.Velocity = dir * strongForce
+				end
+			end
+		end
+	end
+end)
